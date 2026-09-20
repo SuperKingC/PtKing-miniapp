@@ -7,7 +7,7 @@
  * 用法（仓库根执行）：
  *   npm run xhs:notes -- --list                       # 列出全部测试 id / 角色 id
  *   npm run xhs:notes -- --test chiikawa-bond         # 整个测试全部角色
- *   npm run xhs:notes -- --test chiikawa-bond --role usagi
+ *   npm run xhs:notes -- --test chiikawa-bond --role usagi --sub 飞鼠   # 正文加一行副线倾向
  *   追加 --out <路径> 可自定义输出；默认 art/xhs-notes/<testId>-晒结果型.md
  */
 import { execFileSync } from 'node:child_process'
@@ -71,16 +71,19 @@ function titleVariants(testTitle, roleName, labels) {
   ]
 }
 
-function buildBody(displayName, questionCount, qword, labels, quote) {
-  return [
+function buildBody(displayName, questionCount, qword, report, sub) {
+  const lines = [
     `摸了摸档案室的卷子，今天轮到${displayName}专场🧾`,
     `${questionCount}道${qword}题，测完档案猫直接给我盖章：`,
-    `「${labels.join('｜')}」`,
-    `——${quote}`,
     '',
-    '测完最想@的那个人是谁？',
-    '评论区报暗号，我帮你翻档案👀',
-  ].join('\n')
+    `🧾 ${report.title}`,
+  ]
+  if (report.tagline) lines.push(`「${report.tagline}」`)
+  lines.push((report.labels ?? []).map((label) => `#${label}`).join(' '))
+  lines.push(`——${report.quote}`)
+  if (sub) lines.push(`（副线还飘着一点${sub}的倾向，意外的搭）`)
+  lines.push('', '测完把结果甩在评论区，档案猫挨个盖章👀')
+  return lines.join('\n')
 }
 
 function listAll(registry) {
@@ -148,7 +151,7 @@ function generate(registry, { test: testId, role, out, qword }) {
       '**正文（直接复制）**',
       '',
       '```text',
-      buildBody(displayName, questionCount, qword ?? '小场景', labels, report.quote),
+      buildBody(displayName, questionCount, qword ?? '小场景', report, args.sub),
       '```',
       '',
       `**回评一句话**：${labels[1] ?? labels[0]}，盖章👍`,
