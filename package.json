@@ -20,6 +20,7 @@
     "art:probe": "node ../miniapp-kit/art/probe-transparent.mjs -c art.config.json",
     "art:matting": "node scripts/matting.mjs",
     "content:export": "node miniapp/content/export-registry.mjs",
+    "xhs:notes": "node art/xhs-note-gen.mjs",
     "art:preview": "node miniapp/content/export-registry.mjs && node ../miniapp-kit/preview/serve.mjs --dir art/generated-art --port 8787 --path /ptking-web/local-dev",
     "art:upload": "node ../miniapp-kit/cos/upload-cos.mjs --dir art/generated-art",
     "doctor:kit": "node ../miniapp-kit/doctor.mjs"

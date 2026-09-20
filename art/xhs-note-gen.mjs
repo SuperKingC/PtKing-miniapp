@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+/**
+ * 小红书笔记生成器（晒结果型）：标题、正文、回评按同一角色结果对齐生成。
+ * 数据源：包内测试定义 —— 每次运行先执行 miniapp/content/export-registry.mjs
+ * 重新导出 art/generated-art/tests/registry-v1.json（guarantee fresh，不读陈旧缓存）。
+ *
+ * 用法（仓库根执行）：
+ *   npm run xhs:notes -- --list                       # 列出全部测试 id / 角色 id
+ *   npm run xhs:notes -- --test chiikawa-bond         # 整个测试全部角色
+ *   npm run xhs:notes -- --test chiikawa-bond --role usagi
+ *   追加 --out <路径> 可自定义输出；默认 art/xhs-notes/<testId>-晒结果型.md
+ */
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const root = resolve(here, '..')
+const registryPath = resolve(root, 'art/generated-art/tests/registry-v1.json')
+
+/** 账号级固定内容：档案猫人设（2026-09-18 账号定稿） */
+const PINNED_COMMENT =
+  '档案猫值班中📋 报暗号格式：角色+你干过最像TA的一件事。\n例：乌萨奇，上班摸鱼被抓包还笑出声。'
+
+/** 按测试 id 的运营定制：中文专场名 + 话题标签；未配置的测试走通用推导/兜底标签 */
+const NAME = { 'chiikawa-bond': '吉伊咔哇' }
+const TAGS = {
+  'chiikawa-bond':
+    '#吉伊咔哇 #chiikawa #测试 #测测子 #乌萨奇 #人格测试 #小八吉伊 #今日份可爱',
+}
+
+function parseArgs(argv) {
+  const out = {}
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]
+    if (!arg.startsWith('--')) continue
+    const key = arg.slice(2)
+    const next = argv[i + 1]
+    if (next === undefined || next.startsWith('--')) out[key] = true
+    else {
+      out[key] = next
+      i++
+    }
+  }
+  return out
+}
+
+function loadRegistry() {
+  execFileSync(process.execPath, [resolve(root, 'miniapp/content/export-registry.mjs')], {
+    stdio: 'pipe',
+  })
+  return JSON.parse(readFileSync(registryPath, 'utf8'))
+}
+
+/** 测试标题拆两段：「Chiikawa中谁和你最有缘」→ Chiikawa + 谁和你最有缘；无「中」则整段复用 */
+function splitTestTitle(title) {
+  const match = title.match(/^(.+?)中(.+)$/)
+  if (!match) return [title, title]
+  const [, left, right] = match
+  return [left.trim(), right.trim()]
+}
+
+function titleVariants(testTitle, roleName, labels) {
+  const hook = splitTestTitle(testTitle)[1]
+  const l2 = labels[1] ?? labels[0] ?? ''
+  return [
+    `「${hook}」测出${roleName}的举手🙋`,
+    `恭喜本人测出${roleName}！${l2}认证✅`,
+    `我测出了${roleName}：${l2}`,
+  ]
+}
+
+function buildBody(displayName, questionCount, qword, labels, quote) {
+  return [
+    `摸了摸档案室的卷子，今天轮到${displayName}专场🧾`,
+    `${questionCount}道${qword}题，测完档案猫直接给我盖章：`,
+    `「${labels.join('｜')}」`,
+    `——${quote}`,
+    '',
+    '测完最想@的那个人是谁？',
+    '评论区报暗号，我帮你翻档案👀',
+  ].join('\n')
+}
+
+function listAll(registry) {
+  for (const test of registry.tests) {
+    const roles = Object.keys(test.reports ?? {})
+      .map((id) => `${id}(${test.reports[id].title})`)
+      .join(' ')
+    console.log(`${test.id}  ${test.title}`)
+    console.log(`    ${roles || '(无结果)'}`)
+  }
+}
+
+function generate(registry, { test: testId, role, out, qword }) {
+  const test = registry.tests.find((t) => t.id === testId)
+  if (!test) {
+    console.error(`找不到测试 ${testId}。可用 id：`)
+    registry.tests.forEach((t) => console.error(`  ${t.id}  ${t.title}`))
+    process.exit(1)
+  }
+  const reports = Object.entries(test.reports ?? {}).filter(([id]) => !role || id === role)
+  if (reports.length === 0) {
+    console.error(`测试 ${testId} 没有角色 ${role}。可用角色：${Object.keys(test.reports ?? {}).join(', ')}`)
+    process.exit(1)
+  }
+  const displayName = NAME[testId] ?? splitTestTitle(test.title)[0]
+  const questionCount = test.questions.length
+  const tags = TAGS[testId] ?? '#测试 #人格测试 #测测子'
+  const lines = [
+    `# ${test.title} · 晒结果型笔记包`,
+    '',
+    `> 生成：2026 由 npm run xhs:notes 产出 ｜ 数据源：包内测试定义（${testId}，${questionCount}题，${reports.length}个结果）`,
+    `> 规矩：每个角色的标题、正文、回评都出自同一个角色结果，发帖前只挑不改，保证「标题说的=测出来的」。`,
+    '',
+    '## 全局（每篇通用）',
+    `- 话题标签：${tags}`,
+    `- 置顶评论：`,
+    '',
+    '```text',
+    PINNED_COMMENT,
+    '```',
+    '',
+  ]
+  for (const [reportId, report] of reports) {
+    const labels = report.labels ?? []
+    if (!report.title || labels.length === 0 || !report.quote) {
+      console.error(`跳过 ${reportId}：缺 title/labels/quote`)
+      continue
+    }
+    lines.push(
+      `## ${report.title}（${labels.join('｜')}） · ${reportId}`,
+      '',
+      '**标题三选一**',
+      '',
+      ...titleVariants(test.title, report.title, labels).map((v, i) => `${i + 1}. ${v}`),
+      '',
+      '**正文（直接复制）**',
+      '',
+      '```text',
+      buildBody(displayName, questionCount, qword ?? '小场景', labels, report.quote),
+      '```',
+      '',
+      `**回评一句话**：${labels[1] ?? labels[0]}，盖章👍`,
+      '',
+    )
+  }
+  const outPath = resolve(root, out ?? `art/xhs-notes/${testId}-晒结果型.md`)
+  mkdirSync(dirname(outPath), { recursive: true })
+  writeFileSync(outPath, `${lines.join('\n')}\n`)
+  console.log(`wrote ${reports.length} 个角色到 ${outPath}`)
+}
+
+const args = parseArgs(process.argv.slice(2))
+const registry = loadRegistry()
+if (args.list) {
+  listAll(registry)
+} else {
+  generate(registry, args)
+}
