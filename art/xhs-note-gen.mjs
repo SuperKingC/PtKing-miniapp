@@ -106,13 +106,14 @@ function generate(registry, { test: testId, role, out, qword }) {
     process.exit(1)
   }
   const displayName = NAME[testId] ?? splitTestTitle(test.title)[0]
+  const hook = splitTestTitle(test.title)[1]
   const questionCount = test.questions.length
   const tags = TAGS[testId] ?? '#测试 #人格测试 #测测子'
   const lines = [
     `# ${test.title} · 晒结果型笔记包`,
     '',
     `> 生成：2026 由 npm run xhs:notes 产出 ｜ 数据源：包内测试定义（${testId}，${questionCount}题，${reports.length}个结果）`,
-    `> 规矩：每个角色的标题、正文、回评都出自同一个角色结果，发帖前只挑不改，保证「标题说的=测出来的」。`,
+    `> 规矩：每个角色的标题、正文、回评、封面文字都出自同一个角色结果，发帖前只挑不改，保证「标题说的=测出来的」。`,
     '',
     '## 全局（每篇通用）',
     `- 话题标签：${tags}`,
@@ -121,6 +122,8 @@ function generate(registry, { test: testId, role, out, qword }) {
     '```text',
     PINNED_COMMENT,
     '```',
+    '',
+    '**封面版式（每篇通用）**：3:4 竖版，图无字生成、后期贴真字体（中文入图必崩）。上 1/3 留奶油净空放主标题，中部主视觉，金句压中下，底部小字压边；深棕粗圆体压奶油底，主标题加奶油白描边。',
     '',
   ]
   for (const [reportId, report] of reports) {
@@ -143,6 +146,17 @@ function generate(registry, { test: testId, role, out, qword }) {
       '```',
       '',
       `**回评一句话**：${labels[1] ?? labels[0]}，盖章👍`,
+      '',
+      '**封面文字模板（贴字用，图无字生成）**',
+      '',
+      '| 位置 | 文案 |',
+      '| --- | --- |',
+      `| 主标题·行1（超大） | ${hook}？ |`,
+      `| 主标题·行2（超大） | 是你和${report.title}！ |`,
+      `| 副标胶囊（大号） | ${labels.join('｜')} |`,
+      `| 金句（一行小字） | ${report.quote} |`,
+      `| 角标贴纸（右上） | 档案猫已盖章 |`,
+      `| 底部小字 | 测测子 · 档案室出品 |`,
       '',
     )
   }
