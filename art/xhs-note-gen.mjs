@@ -105,15 +105,20 @@ function generate(registry, { test: testId, role, out, qword }) {
     console.error(`测试 ${testId} 没有角色 ${role}。可用角色：${Object.keys(test.reports ?? {}).join(', ')}`)
     process.exit(1)
   }
-  const displayName = NAME[testId] ?? splitTestTitle(test.title)[0]
-  const hook = splitTestTitle(test.title)[1]
+  const [titleLeft, titleHook] = splitTestTitle(test.title)
+  const displayName = NAME[testId] ?? titleLeft
+  const hook = titleHook
+  const altHook = titleLeft === titleHook ? `${titleHook}？` : `${titleLeft}里${titleHook}？`
+  const pollRoles = Object.values(test.reports ?? {})
+    .map((r) => r.title)
+    .filter(Boolean)
   const questionCount = test.questions.length
   const tags = TAGS[testId] ?? '#测试 #人格测试 #测测子'
   const lines = [
     `# ${test.title} · 晒结果型笔记包`,
     '',
     `> 生成：2026 由 npm run xhs:notes 产出 ｜ 数据源：包内测试定义（${testId}，${questionCount}题，${reports.length}个结果）`,
-    `> 规矩：每个角色的标题、正文、回评、封面文字都出自同一个角色结果，发帖前只挑不改，保证「标题说的=测出来的」。`,
+    `> 规矩：每个角色的标题、正文、回评、封面文字都出自同一个角色结果，投票模板每篇一条（选项=全部角色）；发帖前只挑不改，保证「标题说的=测出来的」。`,
     '',
     '## 全局（每篇通用）',
     `- 话题标签：${tags}`,
@@ -124,6 +129,7 @@ function generate(registry, { test: testId, role, out, qword }) {
     '```',
     '',
     '**封面版式（每篇通用）**：3:4 竖版，图无字生成、后期贴真字体（中文入图必崩）。上 1/3 留奶油净空放主标题，中部主视觉，金句压中下，底部小字压边；深棕粗圆体压奶油底，主标题加奶油白描边。',
+    '- 投票玩法：每篇挂「投票前你以为你是谁」，粉丝投完票再测，评论区对答案——投的和测出的差得越远，评论越热。',
     '',
   ]
   for (const [reportId, report] of reports) {
@@ -151,12 +157,20 @@ function generate(registry, { test: testId, role, out, qword }) {
       '',
       '| 位置 | 文案 |',
       '| --- | --- |',
-      `| 主标题·行1（超大） | ${hook}？ |`,
-      `| 主标题·行2（超大） | 是你和${report.title}！ |`,
+      `| 主标题·行1（超大） | ${displayName} |`,
+      `| 主标题·行2（超大） | 我和${report.title}锁死了！ |`,
+      `| 主标题备选（悬念型） | ${altHook} |`,
       `| 副标胶囊（大号） | ${labels.join('｜')} |`,
       `| 金句（一行小字） | ${report.quote} |`,
-      `| 角标贴纸（右上） | 档案猫已盖章 |`,
+      `| 角标贴纸（右上） | ${displayName}专场 |`,
       `| 底部小字 | 测测子 · 档案室出品 |`,
+      '',
+      '**投票模板（发笔记时挂「投票」组件）**',
+      '',
+      '```text',
+      `投票题目：测出${report.title}的人，投票前你以为你是谁？`,
+      ...(pollRoles.length > 8 ? [...pollRoles.slice(0, 8), '（选项超过 8 个，按组件上限删减）'] : pollRoles),
+      '```',
       '',
     )
   }
