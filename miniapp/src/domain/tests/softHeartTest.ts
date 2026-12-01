@@ -124,7 +124,7 @@ export const SOFT_HEART_TEST: TestDefinition = {
         { text: '嘴上说还行，回家才把补救教程发给TA', reportId: 'shell-tender', styleVote: 1 },
         { text: '当场拉着TA找个好角度，拍张漂亮照片', reportId: 'marshmallow', styleVote: 0 },
         { text: '先夸这个长度，晚点挑张适合TA的参考图再发', reportId: 'sweet-clarity', styleVote: 1 },
-        { text: '当面说不是我喜欢的款，不想让TA猜', reportId: 'armored-heart', styleVote: 0 },
+        { text: '当面说我更喜欢之前那款，也问问TA自己喜不喜欢', reportId: 'armored-heart', styleVote: 0 },
       ],
     },
     {
@@ -196,7 +196,7 @@ export const SOFT_HEART_TEST: TestDefinition = {
         { text: '「追我的人能排到小区门口」——嘴上狂，脚步没挪半步', reportId: 'shell-tender' },
         { text: '眼睛亮成灯牌，朋友全员第一时间知道', reportId: 'marshmallow' },
         { text: '该聊聊该约约，热情拉满——但要不要认真，你会观察很久', reportId: 'sweet-clarity' },
-        { text: '「就这？」——心动也要先过你三轮背景审查', reportId: 'armored-heart' },
+        { text: '先按自己的节奏相处几次，确认舒服了再往前走', reportId: 'armored-heart' },
       ],
     },
     {
@@ -232,7 +232,7 @@ export const SOFT_HEART_TEST: TestDefinition = {
         { text: '「错都错了，说有啥用」——然后把TA爱喝的奶茶放在桌上', reportId: 'shell-tender' },
         { text: '「对不起嘛！」——道歉比吵架来得快，心软来得更快', reportId: 'marshmallow' },
         { text: '道歉诚恳到位，但错不在你时一个字也不背', reportId: 'sweet-clarity' },
-        { text: '「行，是我的问题」——说完继续按自己的来', reportId: 'armored-heart' },
+        { text: '听完对方的理由，再说明哪些我认同、哪些我想保留', reportId: 'armored-heart' },
       ],
     },
     {
@@ -298,7 +298,10 @@ export const SOFT_HEART_TEST: TestDefinition = {
         { text: '一种需要审批的奢侈品', reportId: 'armored-heart' },
       ],
     },
-  ]),
+  ]).map((question, index) => {
+    const offset = [0, 2, 3, 1, 0, 3, 1, 2, 1, 3, 0, 2, 1, 2, 3, 0, 0, 3, 1, 2][index]
+    return { ...question, options: [...question.options.slice(offset), ...question.options.slice(0, offset)] }
+  }),
   scoring: {
     type: 'archetype',
     reports: ['shell-tender', 'marshmallow', 'sweet-clarity', 'armored-heart'],

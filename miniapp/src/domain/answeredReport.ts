@@ -1,6 +1,6 @@
-import type { TestDefinition, TestReport } from './testEngine'
+import type { TestDefinition, TestReport, TestResult } from './testEngine'
 
-export function resolveAnsweredReport(def: TestDefinition, answers: number[], parentId: string): TestReport {
+export function resolveAnsweredReport(def: TestDefinition, answers: number[], parentId: string, parentVotes?: TestResult['archetypeVotes']): TestReport {
   const base = def.reports[parentId]
   const variants = def.reportStyles?.[parentId]
   if (!variants) return base
@@ -18,9 +18,13 @@ export function resolveAnsweredReport(def: TestDefinition, answers: number[], pa
     votes[side] - votes[1 - side] === 1 ? '两种反应你都有，这次只是略偏这一边' : '多数场景里，你更倾向这种反应'
   const sceneIndex = answers.findIndex((answer, index) => def.questions[index].options[answer]?.styleVote === side)
   const scene = def.questions[sceneIndex]
+  const highest = Math.max(...(parentVotes ?? []).map(vote => vote.count))
+  const tied = parentVotes?.filter(vote => vote.count === highest) ?? []
+  const tieNote = tied.length > 1 ? `${tied.map(vote => def.reports[vote.reportId].title).join('、')}各获 ${highest} 票，并列第一。下面以其中一种主型为例解读，并非唯一结论。` : ''
   return {
     ...base, id: `${parentId}:${side}`, title: style.title, tagline: base.title,
-    quote: style.quote, summary: style.summary,
+    quote: tieNote ? `${tied.length} 种主型并列，这次不必给自己定型。` : style.quote,
+    summary: tieNote ? `${tieNote}${style.summary}` : style.summary,
     styleNote: `${strength}（${votes[side]}/${total}）。例如「${scene.text}」你选了「${scene.options[answers[sceneIndex]].text}」。`,
     shareQuestion: def.styleShareQuestion,
     actions: [style.action, ...(base.actions ?? [])],

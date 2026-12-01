@@ -123,7 +123,7 @@ export default function TestPlayPage() {
     if (nextAnswers.length === total && qIndex === total - 1) {
       try {
         const result = scoreTest(definition, nextAnswers)
-        const report = resolveAnsweredReport(definition, nextAnswers, result.reportId)
+        const report = resolveAnsweredReport(definition, nextAnswers, result.reportId, result.archetypeVotes)
         const saved = saveTestRecord(definition.id, result, {
           locked: isRewardedAdConfigured(),
           testTitle: definition.title,
