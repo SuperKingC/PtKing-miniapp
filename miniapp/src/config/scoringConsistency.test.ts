@@ -102,6 +102,17 @@ type TestScoringShape = TestDefinition['scoring']
 describe('scoring consistency: the report is truly driven by the answers', () => {
   const definitions = listTestDefinitions()
 
+  it.each(definitions.filter(def => def.scoring.type === 'band').map(def => [def.id, def] as const))(
+    '%s: predominantly occasional, mixed and predominantly frequent answers yield distinct bands',
+    (_id, def) => {
+      if (def.scoring.type !== 'band') throw new Error('expected band test')
+      for (const [index, frequent] of [5, 10, 15].entries()) {
+        const answers = def.questions.map((_, question) => question < frequent ? 2 : 1)
+        expect(scoreTest(def, answers).reportId).toBe(def.scoring.bands[index].reportId)
+      }
+    },
+  )
+
   it.each(definitions.map((def) => [def.id, def] as const))(
     '%s: 40 random answer sets reproduce the engine result by independent recomputation',
     (_id, def) => {

@@ -1,3 +1,4 @@
+import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -53,11 +54,7 @@ export const REPRESSION_TEST: TestDefinition = {
   scoring: {
     type: 'band',
     max: 60,
-    bands: [
-      { min: 0, max: 20, reportId: 'rep-ease' },
-      { min: 21, max: 40, reportId: 'rep-mid' },
-      { min: 41, max: 60, reportId: 'rep-tight' },
-    ],
+    bands: frequencyBands20('rep-ease', 'rep-mid', 'rep-tight'),
   },
   reports: {
     'rep-ease': {

@@ -1,3 +1,4 @@
+import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -52,11 +53,7 @@ export const UNHINGED_TEST: TestDefinition = {
   scoring: {
     type: 'band',
     max: 60,
-    bands: [
-      { min: 0, max: 20, reportId: 'unhinged-stable' },
-      { min: 21, max: 40, reportId: 'unhinged-parttime' },
-      { min: 41, max: 60, reportId: 'unhinged-fulltime' },
-    ],
+    bands: frequencyBands20('unhinged-stable', 'unhinged-parttime', 'unhinged-fulltime'),
   },
   reports: {
     'unhinged-parttime': {

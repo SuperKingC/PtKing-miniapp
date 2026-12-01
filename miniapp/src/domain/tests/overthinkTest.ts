@@ -1,3 +1,4 @@
+import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -51,11 +52,7 @@ export const OVERTHINK_TEST: TestDefinition = {
   scoring: {
     type: 'band',
     max: 60,
-    bands: [
-      { min: 0, max: 20, reportId: 'overthink-low' },
-      { min: 21, max: 40, reportId: 'overthink-mid' },
-      { min: 41, max: 60, reportId: 'overthink-high' },
-    ],
+    bands: frequencyBands20('overthink-low', 'overthink-mid', 'overthink-high'),
   },
   reports: {
     'overthink-low': {

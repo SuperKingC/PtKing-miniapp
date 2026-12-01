@@ -369,7 +369,7 @@ export default function TestReportPage() {
   const bandScore = record.result.bandScore
   // 首屏金句：优先编辑配置 quote，缺省从 deep 首句推导；皆缺则不渲染金句卡
   const quote = resolveReportQuote(report)
-  const bandIndex = bandScore !== null ? findBandIndex(definition, bandScore) : null
+  const bandIndex = bandScore !== null ? findBandIndex(definition, bandScore, record.result.reportId) : null
   const bands = definition.scoring.type === 'band' ? definition.scoring.bands : []
   const bandLabels = bands.map((band) => definition.reports[band.reportId]?.title ?? band.reportId)
 

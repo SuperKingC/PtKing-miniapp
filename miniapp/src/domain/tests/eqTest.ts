@@ -1,3 +1,4 @@
+import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -51,11 +52,7 @@ export const EQ_TEST: TestDefinition = {
   scoring: {
     type: 'band',
     max: 60,
-    bands: [
-      { min: 0, max: 20, reportId: 'eq-high' },
-      { min: 21, max: 40, reportId: 'eq-mid' },
-      { min: 41, max: 60, reportId: 'eq-grow' },
-    ],
+    bands: frequencyBands20('eq-high', 'eq-mid', 'eq-grow'),
   },
   reports: {
     'eq-high': {

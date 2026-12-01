@@ -1,3 +1,4 @@
+import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -51,11 +52,7 @@ export const PHONE_TEST: TestDefinition = {
   scoring: {
     type: 'band',
     max: 60,
-    bands: [
-      { min: 0, max: 20, reportId: 'phone-balanced' },
-      { min: 21, max: 40, reportId: 'phone-tied' },
-      { min: 41, max: 60, reportId: 'phone-hooked' },
-    ],
+    bands: frequencyBands20('phone-balanced', 'phone-tied', 'phone-hooked'),
   },
   reports: {
     'phone-balanced': {

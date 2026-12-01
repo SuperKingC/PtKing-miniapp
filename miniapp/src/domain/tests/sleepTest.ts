@@ -1,3 +1,4 @@
+import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -51,11 +52,7 @@ export const SLEEP_TEST: TestDefinition = {
   scoring: {
     type: 'band',
     max: 60,
-    bands: [
-      { min: 0, max: 20, reportId: 'sleep-good' },
-      { min: 21, max: 40, reportId: 'sleep-mid' },
-      { min: 41, max: 60, reportId: 'sleep-low' },
-    ],
+    bands: frequencyBands20('sleep-good', 'sleep-mid', 'sleep-low'),
   },
   reports: {
     'sleep-good': {

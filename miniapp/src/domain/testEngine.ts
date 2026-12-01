@@ -309,9 +309,10 @@ export function resolveReportTitle(def: TestDefinition, reportId: string): strin
 }
 
 /** band 模式展示辅助：分数落在第几档（从 0 数）；未命中返回 null。供报告页高亮区间刻度 */
-export function findBandIndex(def: TestDefinition, score: number): number | null {
+export function findBandIndex(def: TestDefinition, score: number, savedReportId?: string): number | null {
   if (def.scoring.type !== 'band') return null
-  const index = def.scoring.bands.findIndex((band) => score >= band.min && score <= band.max)
+  const index = def.scoring.bands.findIndex((band) =>
+    score >= band.min && score <= band.max && (savedReportId === undefined || band.reportId === savedReportId))
   return index === -1 ? null : index
 }
 

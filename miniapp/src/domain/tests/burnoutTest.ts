@@ -1,3 +1,4 @@
+import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -51,11 +52,7 @@ export const BURNOUT_TEST: TestDefinition = {
   scoring: {
     type: 'band',
     max: 60,
-    bands: [
-      { min: 0, max: 20, reportId: 'burnout-fresh' },
-      { min: 21, max: 40, reportId: 'burnout-tired' },
-      { min: 41, max: 60, reportId: 'burnout-empty' },
-    ],
+    bands: frequencyBands20('burnout-fresh', 'burnout-tired', 'burnout-empty'),
   },
   reports: {
     'burnout-fresh': {

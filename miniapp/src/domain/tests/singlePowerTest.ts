@@ -1,3 +1,4 @@
+import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -51,11 +52,7 @@ export const SINGLE_TEST: TestDefinition = {
   scoring: {
     type: 'band',
     max: 60,
-    bands: [
-      { min: 0, max: 20, reportId: 'single-growing' },
-      { min: 21, max: 40, reportId: 'single-steady' },
-      { min: 41, max: 60, reportId: 'single-flourish' },
-    ],
+    bands: frequencyBands20('single-growing', 'single-steady', 'single-flourish'),
   },
   reports: {
     'single-growing': {

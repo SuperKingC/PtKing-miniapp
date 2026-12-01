@@ -1,3 +1,4 @@
+import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -52,11 +53,7 @@ export const SARCASTIC_TEST: TestDefinition = {
   scoring: {
     type: 'band',
     max: 60,
-    bands: [
-      { min: 0, max: 20, reportId: 'sar-flat' },
-      { min: 21, max: 40, reportId: 'sar-light' },
-      { min: 41, max: 60, reportId: 'sar-full' },
-    ],
+    bands: frequencyBands20('sar-flat', 'sar-light', 'sar-full'),
   },
   reports: {
     'sar-flat': {

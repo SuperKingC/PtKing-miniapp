@@ -299,6 +299,10 @@ describe('resolveReportTitle', () => {
 })
 
 describe('findBandIndex', () => {
+  it('does not display current thresholds for a record classified under older thresholds', () => {
+    expect(findBandIndex(bandFixture(), 5, 'low')).toBeNull()
+    expect(findBandIndex(bandFixture(), 5, 'high')).toBe(1)
+  })
   it('locates the band a score falls into', () => {
     expect(findBandIndex(bandFixture(), 2)).toBe(0)
     expect(findBandIndex(bandFixture(), 5)).toBe(1)

@@ -1,3 +1,4 @@
+import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -52,11 +53,7 @@ export const GOOFY_TEST: TestDefinition = {
   scoring: {
     type: 'band',
     max: 60,
-    bands: [
-      { min: 0, max: 20, reportId: 'goofy-hidden' },
-      { min: 21, max: 40, reportId: 'goofy-parttime' },
-      { min: 41, max: 60, reportId: 'goofy-fulltime' },
-    ],
+    bands: frequencyBands20('goofy-hidden', 'goofy-parttime', 'goofy-fulltime'),
   },
   reports: {
     'goofy-hidden': {

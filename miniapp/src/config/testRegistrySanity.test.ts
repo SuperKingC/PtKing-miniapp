@@ -155,10 +155,12 @@ describe('test registry sanity (all published tests)', () => {
           expect(scoreTest(def, answers).reportId).toBe(target)
         }
       } else if (def.scoring.type === 'band') {
-        // 每个 band 报告都要能被某组均匀答案命中
         const reachable = new Set<string>()
-        for (let pick = 0; pick < optionCount; pick += 1) {
-          reachable.add(scoreTest(def, def.questions.map(() => pick)).reportId)
+        for (let pick = 1; pick < optionCount; pick += 1) {
+          for (let split = 0; split <= def.questions.length; split += 1) {
+            const answers = def.questions.map((_, index) => index < split ? pick : pick - 1)
+            reachable.add(scoreTest(def, answers).reportId)
+          }
         }
         for (const band of def.scoring.bands) {
           expect(reachable.has(band.reportId)).toBe(true)
