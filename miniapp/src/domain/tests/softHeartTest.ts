@@ -1,5 +1,6 @@
 import type { TestDefinition } from '../testEngine'
 import { SOFT_STYLES } from './pilotReportStyles'
+import { spreadStyleScenes } from './spreadStyleScenes'
 
 /**
  * 嘴硬心软指数（archetype 模式）：20 题、每题在「嘴硬×心软」四象限间投票，最高票定型。
@@ -110,12 +111,13 @@ export const SOFT_HEART_TEST: TestDefinition = {
   category: '情感',
   meta: { minutes: 4, resultLabel: '8 种结果 · 四种主型 × 两种行动风格' },
   reportStyles: SOFT_STYLES,
+  styleShareQuestion: '朋友剪坏了头发，你是当场帮忙救场，还是过后悄悄发补救教程？',
   intro: [
     '嘴上说「关我什么事」，手已经把TA的麻烦接了过来；嘴上说「无所谓」，深夜翻来覆去全是TA。嘴硬心软这套装备，有人穿成了铠甲，有人穿成了棉花糖，还有人嘴甜心明——两副面孔切换自如。',
     '20 个生活名场面，测测你的嘴和你的心到底差了多少公里：是冰壳暖核，人形棉花糖，嘴甜心明，还是全副武装？测完顺便看看——你的柔软，藏得住吗。',
   ],
   notice: '本测试为娱乐向内容，嘴硬心软程度仅供玩梗参考，不构成任何情感建议。',
-  questions: [
+  questions: spreadStyleScenes([
     {
       text: '朋友换了个翻车的新发型，兴冲冲问你「好看吗」。你会？',
       options: [
@@ -296,7 +298,7 @@ export const SOFT_HEART_TEST: TestDefinition = {
         { text: '一种需要审批的奢侈品', reportId: 'armored-heart' },
       ],
     },
-  ],
+  ]),
   scoring: {
     type: 'archetype',
     reports: ['shell-tender', 'marshmallow', 'sweet-clarity', 'armored-heart'],

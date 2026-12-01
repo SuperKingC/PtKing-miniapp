@@ -28,6 +28,7 @@ import './index.scss'
 // 广告位已配置时新记录落库 locked=true（报告页看激励视频解锁）；未配置不落锁，报告直接展示
 export default function TestPlayPage() {
   const router = useRouter()
+  const source = router.params.source === 'style_invite' ? 'style_invite' : undefined
   const theme = useAppTheme()
   const motionPreference = useMotionPreference()
   const definition = useMemo(() => getTestDefinition(router.params.testId ?? ''), [router.params.testId])
@@ -46,8 +47,8 @@ export default function TestPlayPage() {
 
   // 答题漏斗：进入答题页（有已答后续题数可对照流失）
   useEffect(() => {
-    if (definition) trackEvent('test_start', { testId: definition.id })
-  }, [definition])
+    if (definition) trackEvent('test_start', { testId: definition.id, source })
+  }, [definition, source])
 
   useEffect(() => {
     if (!definition || resumeAskedRef.current) return
@@ -139,7 +140,7 @@ export default function TestPlayPage() {
         if (releaseTimerRef.current) clearTimeout(releaseTimerRef.current)
         inputLockedRef.current = true
         completedRef.current = true
-        trackEvent('test_complete', { testId: definition.id })
+        trackEvent('test_complete', { testId: definition.id, source })
         wx.redirectTo({
           url: `/pages/test-report/index?testId=${encodeURIComponent(definition.id)}`,
           fail: () => {

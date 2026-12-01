@@ -40,5 +40,12 @@ export function buildRecordInsight(history: TestRecord[], sameVersion = true): R
   const previous = history[1]
   const delta = sameVersion && previous && typeof latest.result.bandScore === 'number' && typeof previous.result.bandScore === 'number'
     ? latest.result.bandScore - previous.result.bandScore : null
-  return { testId: latest.testId, attempts: history.length, delta, message: delta === null ? '暂无可比的分数变化' : `与上次相差 ${delta > 0 ? '+' : ''}${delta}` }
+  const now = latest.reportSnapshot
+  const before = previous?.reportSnapshot
+  let message = delta === null ? '暂无可比的分数变化' : `与上次相差 ${delta > 0 ? '+' : ''}${delta}`
+  if (sameVersion && latest.contentSignature && latest.contentSignature === previous?.contentSignature && now?.styleNote && before?.styleNote) {
+    message = latest.result.reportId !== previous.result.reportId ? `这次更接近「${now.title}」` :
+      now.id === before.id ? `两次都更接近「${now.title}」` : `主型没变，这次更偏「${now.title}」`
+  }
+  return { testId: latest.testId, attempts: history.length, delta, message }
 }

@@ -1,5 +1,6 @@
 import { frequencyBands20 } from './frequencyBands'
 import { UNHINGED_STYLES } from './pilotReportStyles'
+import { spreadStyleScenes } from './spreadStyleScenes'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -20,8 +21,8 @@ function q(text: string): TestDefinition['questions'][number] {
 }
 
 function scene(text: string, firstStyle: 0 | 1, choices: [string, string, string, string]): TestDefinition['questions'][number] {
-  return { text, options: choices.map((choice, weight) => ({
-    text: choice, weight, styleVote: weight % 2 === 0 ? firstStyle : firstStyle === 0 ? 1 : 0,
+  return { text, options: choices.map((choice, index) => ({
+    text: choice, weight: index < 2 ? 0 : 3, styleVote: index % 2 === 0 ? firstStyle : firstStyle === 0 ? 1 : 0,
   })) }
 }
 
@@ -31,12 +32,13 @@ export const UNHINGED_TEST: TestDefinition = {
   category: '趣味',
   meta: { minutes: 4, resultLabel: '6 种结果 · 浓度 × 表达方式' },
   reportStyles: UNHINGED_STYLES,
+  styleShareQuestion: '遇到离谱小事，你会发群聊现场解说，还是在脑子里拍成小剧场？',
   intro: [
     '每个人体内都住着一头「疯」：平时被你按在营业微笑底下，一日三餐喂它「好的收到」，直到某个瞬间——奶茶洒了、电梯超载、方案改回第一版——它开始一脚一脚踹门。',
     '20 道日常「绷不住」现场题，测测你的发疯浓度：有人稳如定海神针，有人间歇性供电，有人已疯但可爱。浓度没有好坏，测完你会发现——自己的疯，疯得很有道理。',
   ],
   notice: '本测试为娱乐向内容，只测你的「发疯浓度」，不构成任何专业建议。',
-  questions: [
+  questions: spreadStyleScenes([
     scene('排完长队，轮到你时最后一份刚卖掉。你会？', 0, ['跟同伴说声换一家', '在心里给今天记一笔', '笑着给朋友播报这次扑空', '脑内连播三集《最后一份去了哪》']),
     scene('周五下午，方案又改回了第一版。你会？', 1, ['默默切回旧文件', '和同事小声叹一句', '脑子里给第一版办个回归典礼', '在群里给第一版写一段返场词']),
     scene('外卖送到了隔壁同名大楼。等餐时你会？', 0, ['告诉饭搭子我会晚点', '默默想象午饭在散步', '给饭搭子连发午饭旅行实况', '在脑子里把这趟送餐拍成公路片']),
@@ -57,7 +59,7 @@ export const UNHINGED_TEST: TestDefinition = {
     q('说完「算了随缘」，转头就忘得干干净净？'),
     q('会冒出「再不上桌我就要上桌了」的念头？'),
     q('发疯结束的下一秒，能秒切回「我没事」的营业脸？'),
-  ],
+  ]),
   scoring: {
     type: 'band',
     max: 60,

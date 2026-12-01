@@ -284,9 +284,9 @@ export default function TestReportPage() {
     trackEvent('report_share', { testId: definition?.id ?? '' })
     return {
       title: sharedReport
-        ? buildReportShareTitle(definition!.category, definition!.title, sharedReport.title)
+        ? sharedReport.shareQuestion || buildReportShareTitle(definition!.category, definition!.title, sharedReport.title)
         : APP_SHARE_TITLE,
-      path: definition ? `/pages/test-detail/index?testId=${definition.id}` : undefined,
+      path: definition ? `/pages/test-detail/index?testId=${definition.id}${sharedReport?.shareQuestion ? '&source=style_invite' : ''}` : undefined,
       imageUrl: shareImagePath || undefined,
     }
   })
@@ -438,6 +438,7 @@ export default function TestReportPage() {
       <View className="test-report__panel">
         <Text className="test-report__panel-title">这次可能更接近</Text>
         <Text className="test-report__note">{presentation.typeNote}</Text>
+        {report.styleNote && <Text className="test-report__note">{report.styleNote}</Text>}
         <Text className="test-report__summary">{report.summary}</Text>
         {report.detail.slice(0, 3).map((line) => (
           <View key={line.slice(0, 10)} className="test-report__detail-item">

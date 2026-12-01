@@ -12,13 +12,14 @@ import './index.scss'
 // 测试详情页：信息胶囊 + 介绍 + 注意（答题指引）+ 娱乐化免责 + 开始/继续/重开
 export default function TestDetailPage() {
   const router = useRouter()
+  const source = router.params.source === 'style_invite' ? 'style_invite' : undefined
   const theme = useAppTheme()
   const definition = useMemo(() => getTestDefinition(router.params.testId ?? ''), [router.params.testId])
   const [hasDraft, setHasDraft] = useState(() => Boolean(definition && getTestDraft(definition)))
 
   useEffect(() => {
-    if (definition) trackEvent('test_detail_view', { testId: definition.id })
-  }, [definition])
+    if (definition) trackEvent('test_detail_view', { testId: definition.id, source })
+  }, [definition, source])
 
   useDidShow(() => {
     if (!definition) return
@@ -41,8 +42,8 @@ export default function TestDetailPage() {
 
   // 有草稿则续答（草稿失效由 play 页兜底）；重开入口不在此页，交给答题页的离开确认。
   const startPlay = () => {
-    trackEvent('test_start_click', { testId: definition.id })
-    wx.navigateTo({ url: `/pages/test-play/index?testId=${definition.id}` })
+    trackEvent('test_start_click', { testId: definition.id, source })
+    wx.navigateTo({ url: `/pages/test-play/index?testId=${definition.id}${source ? '&source=style_invite' : ''}` })
   }
 
   const goBack = () => {
