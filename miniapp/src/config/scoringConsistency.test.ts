@@ -150,11 +150,15 @@ describe('scoring consistency: the report is truly driven by the answers', () =>
   )
 
   it.each(definitions.map((def) => [def.id, def] as const))(
-    '%s: uniform answer sweep (all-A/B/C/D) produces at least 2 distinct reports',
+    '%s: changing answer meaning can change the report',
     (_id, def) => {
-      // Chiikawa 选项会在题目间按位置完全平衡；全选同一位置刻意不应偏向某个角色，
-      // 不能把「位置不产生人格偏差」误判为报告不随回答变化。其变异性由下方随机投票测试覆盖。
-      if (def.id === 'chiikawa-bond') return
+      if (def.scoring.type === 'archetype') {
+        for (const target of def.scoring.reports) {
+          const answers = def.questions.map(question => Math.max(0, question.options.findIndex(option => option.reportId === target)))
+          expect(scoreTest(def, answers).reportId).toBe(target)
+        }
+        return
+      }
       // 均匀扫描是"报告随回答变化"的下界证明：选项阶梯的每一极拉满必须能换到不同报告。
       // （随机作答对 band 量表会统计性集中在中段，不能作为变异性判据）
       const distinct = new Set<string>()
