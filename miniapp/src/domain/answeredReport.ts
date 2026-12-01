@@ -3,7 +3,21 @@ import type { TestDefinition, TestReport, TestResult } from './testEngine'
 export function resolveAnsweredReport(def: TestDefinition, answers: number[], parentId: string, parentVotes?: TestResult['archetypeVotes']): TestReport {
   const picks = def.questions.map((question, index) => ({ question, option: question.options[answers[index]] }))
   let examples = [picks[0], picks[picks.length - 1]]
-  if (def.scoring.type === 'band') {
+  if (def.scoring.type === 'factor') {
+    const scoring = def.scoring
+    const factor = scoring.factors.find(item => scoring.reportByFactor[item.id] === parentId)
+    const relevant = factor ? picks.filter(pick => pick.option.factorWeights?.[factor.id] !== undefined)
+      .sort((left, right) => (right.option.factorWeights![factor.id] - left.option.factorWeights![factor.id]) * (factor.reverse ? -1 : 1)) : []
+    examples = relevant.length ? [relevant[0], relevant[relevant.length - 1]] : []
+  } else if (def.scoring.type === 'dimension') {
+    const scoring = def.scoring
+    const matches = scoring.dims.flatMap((dim, index) => {
+      const matching = picks.find(pick => pick.question.dim === dim.id &&
+        dim.letters[pick.option.side ?? pick.question.options.indexOf(pick.option)] === parentId[index])
+      return matching ? [matching] : []
+    })
+    examples = matches.slice(0, 2)
+  } else if (def.scoring.type === 'band') {
     const ordered = [...picks].sort((first, second) => (first.option.weight ?? 0) - (second.option.weight ?? 0))
     examples = [ordered[0], ordered[ordered.length - 1]]
   } else if (def.scoring.type === 'archetype') {

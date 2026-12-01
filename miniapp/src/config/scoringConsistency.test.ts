@@ -107,7 +107,8 @@ describe('scoring consistency: the report is truly driven by the answers', () =>
     (_id, def) => {
       if (def.scoring.type !== 'band') throw new Error('expected band test')
       for (const [index, frequent] of [5, 10, 15].entries()) {
-        const answers = def.questions.map((_, question) => question < frequent ? 2 : 1)
+        const answers = def.questions.map((item, question) => def.scoring.type === 'band' && def.scoring.optionOrder === 'mixed'
+          ? item.options.findIndex(option => option.weight === (question < frequent ? 3 : 0)) : question < frequent ? 2 : 1)
         expect(scoreTest(def, answers).reportId).toBe(def.scoring.bands[index].reportId)
       }
     },
@@ -161,6 +162,11 @@ describe('scoring consistency: the report is truly driven by the answers', () =>
       }
       // 均匀扫描是"报告随回答变化"的下界证明：选项阶梯的每一极拉满必须能换到不同报告。
       // （随机作答对 band 量表会统计性集中在中段，不能作为变异性判据）
+      if (def.scoring.type === 'band' && def.scoring.optionOrder === 'mixed') {
+        const reports = [0, 3].map(weight => scoreTest(def, def.questions.map(question => question.options.findIndex(option => option.weight === weight))).reportId)
+        expect(new Set(reports).size).toBe(2)
+        return
+      }
       const distinct = new Set<string>()
       const optionCount = def.questions[0].options.length
       for (let pick = 0; pick < optionCount; pick += 1) {
@@ -198,7 +204,7 @@ describe('scoring consistency: the report is truly driven by the answers', () =>
       if (def.scoring.type !== 'band') continue
       def.questions.forEach((question, qIndex) => {
         const weights = question.options.map((option) => option.weight ?? 0)
-        for (let i = 1; i < weights.length; i += 1) {
+        for (let i = 1; def.scoring.type === 'band' && def.scoring.optionOrder !== 'mixed' && i < weights.length; i += 1) {
           expect(weights[i]).toBeGreaterThanOrEqual(weights[i - 1])
         }
         // 权重必须真的有区分度（全等阶梯会让报告与选项文案无关）

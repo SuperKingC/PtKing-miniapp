@@ -158,7 +158,10 @@ describe('test registry sanity (all published tests)', () => {
         const reachable = new Set<string>()
         for (let pick = 1; pick < optionCount; pick += 1) {
           for (let split = 0; split <= def.questions.length; split += 1) {
-            const answers = def.questions.map((_, index) => index < split ? pick : pick - 1)
+            const answers = def.questions.map((question, index) =>
+              def.scoring.type === 'band' && def.scoring.optionOrder === 'mixed'
+                ? question.options.findIndex(option => option.weight === (index < split ? 3 : 0))
+                : index < split ? pick : pick - 1)
             reachable.add(scoreTest(def, answers).reportId)
           }
         }

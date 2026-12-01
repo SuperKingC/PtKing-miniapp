@@ -61,7 +61,7 @@ export type TestScoring =
       type: 'dimension'
       dims: Array<{ id: string; letters: [string, string]; labels: [string, string] }>
     }
-  | { type: 'band'; max: number; bands: Array<{ min: number; max: number; reportId: string }> }
+  | { type: 'band'; optionOrder?: 'mixed'; max: number; bands: Array<{ min: number; max: number; reportId: string }> }
   | {
       type: 'archetype'
       reports: string[]
