@@ -11,6 +11,7 @@ export interface TestMeta {
 }
 
 export interface TestReport {
+  answerExamples?: Array<{ prompt: string; answer: string }>
   styleNote?: string
   shareQuestion?: string
   id: string

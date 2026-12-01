@@ -441,6 +441,12 @@ export default function TestReportPage() {
         <Text className="test-report__note">{presentation.typeNote}</Text>
         {report.styleNote && <Text className="test-report__note">{report.styleNote}</Text>}
         <Text className="test-report__summary">{report.summary}</Text>
+        {!!report.answerExamples?.length && <Text className="test-report__subhead">回看两道作答 · 结果由整套题共同决定</Text>}
+        {report.answerExamples?.map(example => (
+          <View key={example.prompt} className="test-report__detail-item">
+            <Text className="test-report__detail-text">{example.prompt} → {example.answer}</Text>
+          </View>
+        ))}
         {report.detail.slice(0, 3).map((line) => (
           <View key={line.slice(0, 10)} className="test-report__detail-item">
             <Text className="test-report__detail-dot">·</Text>

@@ -10,7 +10,7 @@ const OPTIONS: TestDefinition['questions'][number]['options'] = [
   { text: '从不这样', weight: 0 },
   { text: '偶尔这样', weight: 1 },
   { text: '经常这样', weight: 2 },
-  { text: '机不离手', weight: 3 },
+  { text: '几乎每次都这样', weight: 3 },
 ]
 
 function q(text: string): TestDefinition['questions'][number] {
@@ -34,7 +34,7 @@ export const PHONE_TEST: TestDefinition = {
     q('「再刷五分钟」实际会变成一小时以上？'),
     q('手机电量低于 30% 会开始焦虑？'),
     q('和朋友吃饭也忍不住各自刷手机？'),
-    q('没有手机的等待时间（排队等车），你会？'),
+    q('排队时哪怕只等一分钟，你也会掏出手机？'),
     q('睡前最后一个动作和醒来第一个动作都是它？'),
     q('吃饭时手机必须放在手边？'),
     q('一觉得无聊，第一反应就是掏手机？'),
@@ -47,7 +47,7 @@ export const PHONE_TEST: TestDefinition = {
     q('吃饭时也要配个视频？'),
     q('充电宝没电比钱包没带更慌？'),
     q('会无意识解锁手机又锁上？'),
-    q('有人要借你手机，你会紧张？'),
+    q('把手机放进包里没一会儿，就想拿出来看看有没有新消息？'),
   ],
   scoring: {
     type: 'band',

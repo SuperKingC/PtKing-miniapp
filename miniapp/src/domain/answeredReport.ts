@@ -1,7 +1,16 @@
 import type { TestDefinition, TestReport, TestResult } from './testEngine'
 
 export function resolveAnsweredReport(def: TestDefinition, answers: number[], parentId: string, parentVotes?: TestResult['archetypeVotes']): TestReport {
-  const base = def.reports[parentId]
+  const picks = def.questions.map((question, index) => ({ question, option: question.options[answers[index]] }))
+  let examples = [picks[0], picks[picks.length - 1]]
+  if (def.scoring.type === 'band') {
+    const ordered = [...picks].sort((first, second) => (first.option.weight ?? 0) - (second.option.weight ?? 0))
+    examples = [ordered[0], ordered[ordered.length - 1]]
+  } else if (def.scoring.type === 'archetype') {
+    const match = picks.find(pick => pick.option.reportId === parentId) ?? picks[0]
+    examples = [match, picks.find(pick => pick.option.reportId !== parentId) ?? [...picks].reverse().find(pick => pick !== match) ?? match]
+  }
+  const base = { ...def.reports[parentId], answerExamples: [...new Set(examples)].map(({ question, option }) => ({ prompt: question.text, answer: option.text })) }
   const variants = def.reportStyles?.[parentId]
   const highest = Math.max(...(parentVotes ?? []).map(vote => vote.count))
   const tied = parentVotes?.filter(vote => vote.count === highest) ?? []
