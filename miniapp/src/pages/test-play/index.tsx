@@ -28,7 +28,7 @@ import './index.scss'
 // 广告位已配置时新记录落库 locked=true（报告页看激励视频解锁）；未配置不落锁，报告直接展示
 export default function TestPlayPage() {
   const router = useRouter()
-  const source = router.params.source === 'style_invite' ? 'style_invite' : undefined
+  const source = router.params.source === 'style_invite' || router.params.source === 'report_related' ? router.params.source : undefined
   const theme = useAppTheme()
   const motionPreference = useMotionPreference()
   const definition = useMemo(() => getTestDefinition(router.params.testId ?? ''), [router.params.testId])

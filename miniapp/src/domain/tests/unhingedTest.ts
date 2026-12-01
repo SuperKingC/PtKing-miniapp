@@ -28,6 +28,10 @@ function scene(text: string, firstStyle: 0 | 1, choices: [string, string, string
 
 export const UNHINGED_TEST: TestDefinition = {
   id: 'unhinged-test',
+  followUps: [
+    { id: 'sarcastic-test', reason: '遇上离谱的事，你的吐槽是直球还是话里有话？' },
+    { id: 'goofy', reason: '压力过去了，什么小事又能让你笑出声？' },
+  ],
   title: '发疯指数测试',
   category: '趣味',
   meta: { minutes: 4, resultLabel: '6 种结果 · 浓度 × 表达方式' },

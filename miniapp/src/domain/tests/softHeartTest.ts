@@ -107,6 +107,10 @@ const REPORTS: TestDefinition['reports'] = {
 
 export const SOFT_HEART_TEST: TestDefinition = {
   id: 'soft-heart',
+  followUps: [
+    { id: 'love-talk', reason: '关心别人时你会嘴硬，那吵架后你怎么递台阶？' },
+    { id: 'attachment-style', reason: '当你想和一个人更亲近，会怎么让对方知道？' },
+  ],
   title: '嘴硬心软指数',
   category: '情感',
   meta: { minutes: 4, resultLabel: '8 种结果 · 四种主型 × 两种行动风格' },

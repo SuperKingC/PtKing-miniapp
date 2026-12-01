@@ -90,6 +90,7 @@ export interface TestDefinition {
   reports: Record<string, TestReport>
   reportStyles?: Record<string, [ReportStyle, ReportStyle]>
   styleShareQuestion?: string
+  followUps?: Array<{ id: string; reason: string }>
   /** —— 运营位可选字段（编辑配置，静态/ COS registry 同步下发；旧数据无字段零破坏）—— */
   /** 热门榜编辑权重：越小越靠前，有值即入首页「热门榜」区块 */
   hotRank?: number

@@ -4,6 +4,7 @@ import Taro, { useRouter, useShareAppMessage, useShareTimeline } from '@tarojs/t
 import { findBandIndex, radarAxisLabel, radarChartGeometry } from '../../domain/testEngine'
 import { buildReportPresentation, resolveReportQuote } from '../../domain/reportPresentation'
 import { buildReportShareTitle, shareHookByCategory } from '../../domain/shareCopy'
+import { pickNextTest } from '../../domain/nextTest'
 import { useAppTheme } from '../../hooks/useAppTheme'
 import { APP_SHARE_TITLE } from '../../services/brand'
 import { trackEvent } from '../../services/monitor'
@@ -179,7 +180,7 @@ export default function TestReportPage() {
   )
   const related = useMemo(() => {
     if (!definition) return null
-    return listTestDefinitions().find((item) => item.category === definition.category && item.id !== definition.id) ?? null
+    return pickNextTest(definition, listTestDefinitions(), loadTestRecords().map(item => item.testId))
   }, [definition])
 
   const handleUnlock = async () => {
@@ -710,10 +711,10 @@ export default function TestReportPage() {
             className="test-report__related"
             onClick={() => {
               trackEvent('report_related', { testId: definition.id, relatedId: related.id })
-              Taro.redirectTo({ url: `/pages/test-detail/index?testId=${related.id}` })
+              Taro.redirectTo({ url: `/pages/test-detail/index?testId=${encodeURIComponent(related.id)}&source=report_related` })
             }}
           >
-            <Text>再看一个相关测试 · {related.title}</Text>
+            <Text>{related.reason ? `${related.reason}\n${related.title}` : `再看一个相关测试 · ${related.title}`}</Text>
           </View>
         )}
         <View

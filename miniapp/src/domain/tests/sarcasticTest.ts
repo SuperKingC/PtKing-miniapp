@@ -20,6 +20,10 @@ function q(text: string): TestDefinition['questions'][number] {
 
 export const SARCASTIC_TEST: TestDefinition = {
   id: 'sarcastic-test',
+  followUps: [
+    { id: 'soft-heart', reason: '话说得有点刺，行动上会不会偷偷帮忙？' },
+    { id: 'unhinged-test', reason: '不靠一句话吐槽时，你怎么给烦躁找出口？' },
+  ],
   title: '阴阳怪气浓度测试',
   category: '趣味',
   meta: { minutes: 4, resultLabel: '3 档 · 阴阳段位' },
