@@ -4,6 +4,7 @@ import Taro, { useRouter, useUnload } from '@tarojs/taro'
 import { useAppTheme } from '../../hooks/useAppTheme'
 import { useMotionPreference } from '../../hooks/useMotionPreference'
 import { scoreTest } from '../../domain/testEngine'
+import { resolveAnsweredReport } from '../../domain/answeredReport'
 import { captureError, trackEvent } from '../../services/monitor'
 import { isRewardedAdConfigured } from '../../services/rewardedAd'
 import { getTestDefinition } from '../../services/testRegistry'
@@ -121,12 +122,13 @@ export default function TestPlayPage() {
     if (nextAnswers.length === total && qIndex === total - 1) {
       try {
         const result = scoreTest(definition, nextAnswers)
+        const report = resolveAnsweredReport(definition, nextAnswers, result.reportId)
         const saved = saveTestRecord(definition.id, result, {
           locked: isRewardedAdConfigured(),
           testTitle: definition.title,
-          resultTitle: definition.reports[result.reportId]?.title,
+          resultTitle: report.title,
           contentSignature: getTestContentSignature(definition),
-          reportSnapshot: definition.reports[result.reportId],
+          reportSnapshot: report,
         })
         if (!saved) {
           persistDraft(nextAnswers, qIndex)

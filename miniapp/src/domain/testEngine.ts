@@ -35,6 +35,7 @@ export interface TestReport {
 
 export interface TestOption {
   text: string
+  styleVote?: 0 | 1
   /** dimension 模式：该选项投向的极性（0=第一字母极，1=第二字母极）；缺省按选项序推导 */
   side?: 0 | 1
   /** band 模式：该选项累加的分数；缺省按选项序 +1 */
@@ -85,6 +86,7 @@ export interface TestDefinition {
   questions: TestQuestion[]
   scoring: TestScoring
   reports: Record<string, TestReport>
+  reportStyles?: Record<string, [ReportStyle, ReportStyle]>
   /** —— 运营位可选字段（编辑配置，静态/ COS registry 同步下发；旧数据无字段零破坏）—— */
   /** 热门榜编辑权重：越小越靠前，有值即入首页「热门榜」区块 */
   hotRank?: number
@@ -92,6 +94,13 @@ export interface TestDefinition {
   addedAt?: string
   /** 编辑人气基线（固定数字）：展示位已全量撤除（2026-09-15），字段保留供运营配置与热榜参考 */
   testedCount?: number
+}
+
+export interface ReportStyle {
+  title: string
+  quote: string
+  summary: string
+  action: string
 }
 
 export interface DimensionScore {

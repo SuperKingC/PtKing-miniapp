@@ -1,4 +1,5 @@
 import type { TestDefinition } from '../testEngine'
+import { SOFT_STYLES } from './pilotReportStyles'
 
 /**
  * 嘴硬心软指数（archetype 模式）：20 题、每题在「嘴硬×心软」四象限间投票，最高票定型。
@@ -107,7 +108,8 @@ export const SOFT_HEART_TEST: TestDefinition = {
   id: 'soft-heart',
   title: '嘴硬心软指数',
   category: '情感',
-  meta: { minutes: 4, resultLabel: '4 型 · 嘴硬心软鉴定' },
+  meta: { minutes: 4, resultLabel: '8 种结果 · 四种主型 × 两种行动风格' },
+  reportStyles: SOFT_STYLES,
   intro: [
     '嘴上说「关我什么事」，手已经把TA的麻烦接了过来；嘴上说「无所谓」，深夜翻来覆去全是TA。嘴硬心软这套装备，有人穿成了铠甲，有人穿成了棉花糖，还有人嘴甜心明——两副面孔切换自如。',
     '20 个生活名场面，测测你的嘴和你的心到底差了多少公里：是冰壳暖核，人形棉花糖，嘴甜心明，还是全副武装？测完顺便看看——你的柔软，藏得住吗。',
@@ -117,46 +119,46 @@ export const SOFT_HEART_TEST: TestDefinition = {
     {
       text: '朋友换了个翻车的新发型，兴冲冲问你「好看吗」。你会？',
       options: [
-        { text: '「……也就那样吧。」转头把补救教程默默发给了TA', reportId: 'shell-tender' },
-        { text: '「翻车了也很可爱！」先夸后笑，鼓励溢出屏幕', reportId: 'marshmallow' },
-        { text: '「这个长度很衬你，下次换个卷度更绝」——夸得真诚，挑剔得具体', reportId: 'sweet-clarity' },
-        { text: '「你自己没照镜子？」——实话实说，绝不嘴下留情', reportId: 'armored-heart' },
+        { text: '嘴上说还行，回家才把补救教程发给TA', reportId: 'shell-tender', styleVote: 1 },
+        { text: '当场拉着TA找个好角度，拍张漂亮照片', reportId: 'marshmallow', styleVote: 0 },
+        { text: '先夸这个长度，晚点挑张适合TA的参考图再发', reportId: 'sweet-clarity', styleVote: 1 },
+        { text: '当面说不是我喜欢的款，不想让TA猜', reportId: 'armored-heart', styleVote: 0 },
       ],
     },
     {
       text: '对方忘了你的生日，事后郑重道歉。你的反应是？',
       options: [
-        { text: '冷脸说「无所谓」，但暗暗等TA补满三条道歉才罢休', reportId: 'shell-tender' },
-        { text: '嘴上说「没关系啦」，眼睛已经红了——情绪全在脸上', reportId: 'marshmallow' },
-        { text: '「生气倒没有，但记账了」——温柔说完，让TA补一个仪式', reportId: 'sweet-clarity' },
-        { text: '「这种事也值得道歉？」——真心觉得无所谓，翻篇很快', reportId: 'armored-heart' },
+        { text: '「算你记性差」，当下就把蛋糕分给TA一半', reportId: 'shell-tender', styleVote: 0 },
+        { text: '怕TA还在自责，等到晚上再发条语音哄哄TA', reportId: 'marshmallow', styleVote: 1 },
+        { text: '现在就说没关系，也直接约好下次一起庆祝', reportId: 'sweet-clarity', styleVote: 0 },
+        { text: '先不回应这份道歉，等我自己想好再说', reportId: 'armored-heart', styleVote: 1 },
       ],
     },
     {
       text: '家人又念叨「你怎么还不找对象」，你回？',
       options: [
-        { text: '「多管闲事」，转头把偷偷安排的约会计划排上了', reportId: 'shell-tender' },
-        { text: '「好啦好啦知道啦」，撒着娇把话题糊弄过去', reportId: 'marshmallow' },
-        { text: '「遇到合适的自然就有，有消息第一时间汇报」——让长辈安心，但不接话茬', reportId: 'sweet-clarity' },
-        { text: '「我的事不用你操心」——话题当场终结', reportId: 'armored-heart' },
+        { text: '嘴上嫌烦，饭后单独给家人报个近况让他们放心', reportId: 'shell-tender', styleVote: 1 },
+        { text: '当场挽住家人的胳膊，笑着说我过得挺好', reportId: 'marshmallow', styleVote: 0 },
+        { text: '先把饭吃完，择个轻松的时间再认真回应', reportId: 'sweet-clarity', styleVote: 1 },
+        { text: '当面说明我不想聊这个话题', reportId: 'armored-heart', styleVote: 0 },
       ],
     },
     {
       text: 'TA生病了，你会？',
       options: [
-        { text: '「多喝热水，药在抽屉第二层」——说完自己拎着粥出现在门口', reportId: 'shell-tender' },
-        { text: '直接杀到TA家，粥、药、水果拎全套，柔声骂TA不照顾自己', reportId: 'marshmallow' },
-        { text: '全程语音陪伴妥帖温柔，但深夜陪护——请TA的家人出面', reportId: 'sweet-clarity' },
-        { text: '点了份外卖粥，备注「快点好」——人就不必出现了', reportId: 'armored-heart' },
+        { text: '念叨TA怎么又没吃饭，人已经拎着粥站在门口', reportId: 'shell-tender', styleVote: 0 },
+        { text: '让TA先睡，记下醒来的时间再问想吃什么', reportId: 'marshmallow', styleVote: 1 },
+        { text: '马上问缺什么，说清我现在能顺路带什么', reportId: 'sweet-clarity', styleVote: 0 },
+        { text: '不急着探望，过阵子看TA是否真的需要帮忙', reportId: 'armored-heart', styleVote: 1 },
       ],
     },
     {
       text: '被人帮了大忙，你的道谢方式是？',
       options: [
-        { text: '「下次你求我的时候就知道了」——嘴上欠揍，红包照发', reportId: 'shell-tender' },
-        { text: '「呜呜呜真的太谢谢你了！」感谢溢出，顺便激动一场', reportId: 'marshmallow' },
-        { text: '道谢话说得滴水不漏，顺手把这份人情记进往来账', reportId: 'sweet-clarity' },
-        { text: '一句「谢了」——你知道就行，不必渲染', reportId: 'armored-heart' },
+        { text: '当时说得轻巧，过两天把TA爱吃的东西送过去', reportId: 'shell-tender', styleVote: 1 },
+        { text: '现在就要请TA吃顿好的，开心和感谢都摆上桌', reportId: 'marshmallow', styleVote: 0 },
+        { text: '事后写条消息，说清TA具体帮我解决了什么', reportId: 'sweet-clarity', styleVote: 1 },
+        { text: '当面一句郑重的「谢了」，不留人情悬着', reportId: 'armored-heart', styleVote: 0 },
       ],
     },
     {

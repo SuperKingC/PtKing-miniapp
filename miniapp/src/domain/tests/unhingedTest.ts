@@ -1,4 +1,5 @@
 import { frequencyBands20 } from './frequencyBands'
+import { UNHINGED_STYLES } from './pilotReportStyles'
 import type { TestDefinition } from '../testEngine'
 
 /**
@@ -18,22 +19,29 @@ function q(text: string): TestDefinition['questions'][number] {
   return { text, options: OPTIONS.map((option) => ({ ...option })) }
 }
 
+function scene(text: string, firstStyle: 0 | 1, choices: [string, string, string, string]): TestDefinition['questions'][number] {
+  return { text, options: choices.map((choice, weight) => ({
+    text: choice, weight, styleVote: weight % 2 === 0 ? firstStyle : firstStyle === 0 ? 1 : 0,
+  })) }
+}
+
 export const UNHINGED_TEST: TestDefinition = {
   id: 'unhinged-test',
   title: '发疯指数测试',
   category: '趣味',
-  meta: { minutes: 4, resultLabel: '3 档 · 发疯浓度' },
+  meta: { minutes: 4, resultLabel: '6 种结果 · 浓度 × 表达方式' },
+  reportStyles: UNHINGED_STYLES,
   intro: [
     '每个人体内都住着一头「疯」：平时被你按在营业微笑底下，一日三餐喂它「好的收到」，直到某个瞬间——奶茶洒了、电梯超载、方案改回第一版——它开始一脚一脚踹门。',
     '20 道日常「绷不住」现场题，测测你的发疯浓度：有人稳如定海神针，有人间歇性供电，有人已疯但可爱。浓度没有好坏，测完你会发现——自己的疯，疯得很有道理。',
   ],
   notice: '本测试为娱乐向内容，只测你的「发疯浓度」，不构成任何专业建议。',
   questions: [
-    q('看到「精确到毫秒的公正」的抽奖，想摇人裂开？'),
-    q('深夜emo，会想群发「你们根本不懂我」？'),
-    q('走路走着走着，脑内小剧场开始放声大喊？'),
-    q('看到「禁止入内」，会认真考虑进去会怎样？'),
-    q('点外卖凑满减，能凑到自己都看不懂？'),
+    scene('排完长队，轮到你时最后一份刚卖掉。你会？', 0, ['跟同伴说声换一家', '在心里给今天记一笔', '笑着给朋友播报这次扑空', '脑内连播三集《最后一份去了哪》']),
+    scene('周五下午，方案又改回了第一版。你会？', 1, ['默默切回旧文件', '和同事小声叹一句', '脑子里给第一版办个回归典礼', '在群里给第一版写一段返场词']),
+    scene('外卖送到了隔壁同名大楼。等餐时你会？', 0, ['告诉饭搭子我会晚点', '默默想象午饭在散步', '给饭搭子连发午饭旅行实况', '在脑子里把这趟送餐拍成公路片']),
+    scene('刚说完「今天挺顺」，伞骨就被风吹翻。你会？', 1, ['自己把伞翻回来', '跟身边的人说这话真不经夸', '一路默编伞的离职感言', '现场替伞发表激情辞职演讲']),
+    scene('朋友约你早起看日出，结果起雾了。你会？', 0, ['和朋友商量去吃早饭', '心里给白茫茫的照片取个名', '给群友播报太阳缺席的早间新闻', '在脑内开庭审理太阳旷工案']),
     q('对着镜子做表情，一不留神给自己加戏？'),
     q('收到「在吗」两个字，内心已上演完生离死别？'),
     q('会突然对着空气问自己是谁、身在何处？'),
