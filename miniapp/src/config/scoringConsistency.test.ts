@@ -106,7 +106,8 @@ describe('scoring consistency: the report is truly driven by the answers', () =>
     '%s: predominantly occasional, mixed and predominantly frequent answers yield distinct bands',
     (_id, def) => {
       if (def.scoring.type !== 'band') throw new Error('expected band test')
-      for (const [index, frequent] of [5, 10, 15].entries()) {
+      const splits = [0.25, 0.5, 0.75].map(ratio => Math.round(def.questions.length * ratio))
+      for (const [index, frequent] of splits.entries()) {
         const answers = def.questions.map((item, question) => def.scoring.type === 'band' && def.scoring.optionOrder === 'mixed'
           ? item.options.findIndex(option => option.weight === (question < frequent ? 3 : 0)) : question < frequent ? 2 : 1)
         expect(scoreTest(def, answers).reportId).toBe(def.scoring.bands[index].reportId)

@@ -1,4 +1,3 @@
-import { frequencyBands20 } from './frequencyBands'
 import type { TestDefinition } from '../testEngine'
 
 function reply(text: string, direct: string, request: string, playful: string, ironic: string) {
@@ -12,7 +11,7 @@ export const SARCASTIC_TEST: TestDefinition = {
     { id: 'soft-heart', reason: '话说得有点刺，行动上会不会偷偷帮忙？' },
     { id: 'unhinged-test', reason: '不靠一句话吐槽时，你怎么给烦躁找出口？' },
   ],
-  intro: ['朋友说快到了，你回「还要多久」，还是「这个快是哪个时区的快」？这两句话可以表达同一份着急，却把不同的工作留给了听的人。', '20 个日常对话，选你真的会说或发出去的那句，不是选最好笑的一句。只比较直说与反话，不评谁更有礼貌。'],
+  intro: ['朋友说快到了，你回「还要多久」，还是「这个快是哪个时区的快」？这两句话可以表达同一份着急，却把不同的工作留给了听的人。', '12 个日常对话，选你真的会说或发出去的那句，不是选最好笑的一句。只比较直说与反话，不评谁更有礼貌。'],
   notice: '趣味对话测试，不判断性格好坏，也不衡量沟通能力。',
   questions: [
     reply('朋友第三次说快到了，你在店门口回什么？', '还要几分钟？我先进去。', '我先跟面条约会啦，你到了来找我。', '你这个快，是哪个时区的快？', '没事，我跟门口这块砖已经很熟了。'),
@@ -39,7 +38,11 @@ export const SARCASTIC_TEST: TestDefinition = {
     const offset = (index + 2 * Math.floor(index / 4)) % 4
     return { ...question, options: [...question.options.slice(offset), ...question.options.slice(0, offset)] }
   }),
-  scoring: { type: 'band', optionOrder: 'mixed', max: 60, bands: frequencyBands20('sar-flat', 'sar-light', 'sar-full') },
+  scoring: { type: 'band', optionOrder: 'mixed', max: 36, bands: [
+    { min: 0, max: 15, reportId: 'sar-flat' },
+    { min: 16, max: 23, reportId: 'sar-light' },
+    { min: 24, max: 36, reportId: 'sar-full' },
+  ] },
   reports: {
     'sar-flat': {
       id: 'sar-flat', title: '直球发言人', tagline: '先把事情说清楚', quote: '不必猜我的暗号，我把请求写在句子里。',

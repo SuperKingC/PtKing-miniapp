@@ -169,8 +169,6 @@ export default function TestReportPage() {
   const [unlocking, setUnlocking] = useState(false)
   const [openDetail, setOpenDetail] = useState(true)
   const [openDeep, setOpenDeep] = useState(false)
-  const [openStrengths, setOpenStrengths] = useState(false)
-  const [openScenes, setOpenScenes] = useState(false)
   const [openHistory, setOpenHistory] = useState(false)
   const [abortNote, setAbortNote] = useState('')
   const locked = record?.locked === true && !adUnlocked
@@ -437,28 +435,21 @@ export default function TestReportPage() {
       )}
 
       <View className="test-report__panel">
-        <Text className="test-report__panel-title">这次可能更接近</Text>
+        <Text className="test-report__panel-title">这次更接近</Text>
         <Text className="test-report__note">{presentation.typeNote}</Text>
         {report.styleNote && <Text className="test-report__note">{report.styleNote}</Text>}
         <Text className="test-report__summary">{report.summary}</Text>
-        {!!report.answerExamples?.length && <Text className="test-report__subhead">回看两道作答 · 结果由整套题共同决定</Text>}
-        {report.answerExamples?.map(example => (
-          <View key={example.prompt} className="test-report__detail-item">
-            <Text className="test-report__detail-text">{example.prompt} → {example.answer}</Text>
-          </View>
-        ))}
+      </View>
+
+      <View className="test-report__panel">
+        <Text className="test-report__panel-title">为什么是这个结果</Text>
+        <Text className="test-report__note">前面几题选完之后，下面这几种反应更常出现，合在一起指向了上面的结果。</Text>
         {report.detail.slice(0, 3).map((line) => (
           <View key={line.slice(0, 10)} className="test-report__detail-item">
             <Text className="test-report__detail-dot">·</Text>
             <Text className="test-report__detail-text">{line}</Text>
           </View>
         ))}
-        {report.actions?.[0] && (
-          <View className="test-report__next-action">
-            <Text className="test-report__subhead test-report__subhead--on">可以先试这一步</Text>
-            <Text className="test-report__detail-text">{report.actions[0]}</Text>
-          </View>
-        )}
       </View>
 
       {record.result.dimensionScores.length > 0 && (
@@ -642,15 +633,8 @@ export default function TestReportPage() {
       )}
 
       {report.strengths && report.blindSpots && (
-        <FoldPanel
-          title="优势与盲区"
-          open={openStrengths}
-          onToggle={() => {
-            const next = !openStrengths
-            setOpenStrengths(next)
-            trackEvent('report_fold', { testId: definition.id, section: 'strengths', open: next })
-          }}
-        >
+        <View className="test-report__panel">
+          <Text className="test-report__panel-title">你的两面</Text>
           <Text className="test-report__subhead test-report__subhead--on">可能帮到你的地方</Text>
           {report.strengths.map((line) => (
             <View key={line.slice(0, 10)} className="test-report__detail-item">
@@ -665,32 +649,25 @@ export default function TestReportPage() {
               <Text className="test-report__detail-text">{line}</Text>
             </View>
           ))}
-        </FoldPanel>
+        </View>
       )}
 
       {report.scenes && report.scenes.length > 0 && (
-        <FoldPanel
-          title="场景适配"
-          open={openScenes}
-          onToggle={() => {
-            const next = !openScenes
-            setOpenScenes(next)
-            trackEvent('report_fold', { testId: definition.id, section: 'scenes', open: next })
-          }}
-        >
+        <View className="test-report__panel">
+          <Text className="test-report__panel-title">场景速查</Text>
           {report.scenes.map((item) => (
             <View key={item.scene} className="test-report__scene">
               <Text className="test-report__scene-chip">{item.scene}</Text>
               <Text className="test-report__scene-text">{item.text}</Text>
             </View>
           ))}
-        </FoldPanel>
+        </View>
       )}
 
-      {report.actions && report.actions.length > 1 && (
+      {report.actions && report.actions.length > 0 && (
         <View className="test-report__panel">
-          <Text className="test-report__panel-title">更多可以试的事</Text>
-          {report.actions.slice(1).map((line, index) => (
+          <Text className="test-report__panel-title">下一步可以试</Text>
+          {report.actions.map((line, index) => (
             <View key={line.slice(0, 10)} className="test-report__action-item">
               <Text className="test-report__action-num">{index + 1}</Text>
               <Text className="test-report__detail-text">{line}</Text>

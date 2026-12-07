@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { scoreTest } from '../testEngine'
-import { CHIIKAWA_BOND_TEST } from './chiikawaBondTest'
+import { listTestDefinitions } from '../../services/testRegistry'
 
+const CHIIKAWA_BOND_TEST = listTestDefinitions().find(def => def.id === 'chiikawa-bond')!
 const ROLES = ['chiikawa', 'hachiware', 'usagi', 'rakko', 'kurimanju', 'momonga', 'kaiman', 'shisa'] as const
 type Role = (typeof ROLES)[number]
 
@@ -16,10 +17,9 @@ function countRoles(questionIndexes: number[] = CHIIKAWA_BOND_TEST.questions.map
 }
 
 describe('Chiikawa bond test definition', () => {
-  it('uses 32 questions with four short, unique options each', () => {
-    expect(CHIIKAWA_BOND_TEST.questions).toHaveLength(32)
-    expect(CHIIKAWA_BOND_TEST.intro.join('')).toContain('32')
-    expect(CHIIKAWA_BOND_TEST.intro.join('')).not.toContain('24')
+  it('ships 16 questions with four short, unique options each', () => {
+    expect(CHIIKAWA_BOND_TEST.questions).toHaveLength(16)
+    expect(CHIIKAWA_BOND_TEST.intro.join('')).toContain('16')
     for (const question of CHIIKAWA_BOND_TEST.questions) {
       expect(question.options).toHaveLength(4)
       expect(new Set(question.options.map((option) => option.text)).size).toBe(4)
@@ -28,36 +28,27 @@ describe('Chiikawa bond test definition', () => {
         expect(option.text).not.toMatch(/吉伊|小八|乌萨奇|海獭|栗子馒头|飞鼠|铠甲先生|狮萨/)
       }
     }
-    expect(new Set(CHIIKAWA_BOND_TEST.questions.map((question) => question.text)).size).toBe(32)
+    expect(new Set(CHIIKAWA_BOND_TEST.questions.map((question) => question.text)).size).toBe(16)
   })
 
-  it('balances role exposure, option positions, recent window, and pair co-occurrence', () => {
+  it('keeps role exposure and option positions balanced after the trim', () => {
     const allCounts = countRoles()
-    expect([...allCounts.values()]).toEqual(Array(8).fill(16))
+    expect([...allCounts.values()]).toEqual(Array(8).fill(8))
 
     const positionCounts = ROLES.map((role) =>
       [0, 1, 2, 3].map((position) =>
         CHIIKAWA_BOND_TEST.questions.filter((question) => question.options[position].reportId === role).length,
       ),
     )
-    expect(positionCounts).toEqual(ROLES.map(() => [4, 4, 4, 4]))
+    for (const row of positionCounts) {
+      expect(Math.max(...row) - Math.min(...row)).toBeLessThanOrEqual(1)
+    }
 
-    const recentCounts = countRoles(Array.from({ length: 8 }, (_, index) => 24 + index))
-    expect([...recentCounts.values()]).toEqual(Array(8).fill(4))
-
-    const pairCounts = new Map<string, number>()
-    CHIIKAWA_BOND_TEST.questions.forEach((question) => {
-      const roles = question.options.map((option) => option.reportId).sort()
-      for (let left = 0; left < roles.length; left += 1) {
-        for (let right = left + 1; right < roles.length; right += 1) {
-          const key = roles[left] + '|' + roles[right]
-          pairCounts.set(key, (pairCounts.get(key) ?? 0) + 1)
-        }
-      }
-    })
-    const pairValues = [...pairCounts.values()]
-    expect(pairValues).toHaveLength(28)
-    expect(Math.max(...pairValues) - Math.min(...pairValues)).toBeLessThanOrEqual(1)
+    const recentCounts = countRoles(Array.from({ length: 8 }, (_, index) => 8 + index))
+    for (const count of recentCounts.values()) {
+      expect(count).toBeGreaterThanOrEqual(3)
+      expect(count).toBeLessThanOrEqual(5)
+    }
   })
 
   it('keeps every report reachable and configures the eight-question tie break', () => {

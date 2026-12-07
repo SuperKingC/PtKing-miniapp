@@ -1,5 +1,6 @@
 import type { TestDefinition } from '../domain/testEngine'
 import { balanceRolePositions } from '../domain/tests/balanceRolePositions'
+import { applyQuestionBudget } from '../domain/tests/questionBudget'
 import { withReviewedSummaries } from '../domain/tests/reportSummaries'
 import { MBTI_TEST } from '../domain/tests/mbtiTest'
 import { LOVE_PERSONA_TEST } from '../domain/tests/lovePersonaTest'
@@ -115,7 +116,7 @@ const EDITORIAL_META: Record<string, Pick<TestDefinition, 'hotRank' | 'addedAt' 
 const STATIC_DEFINITIONS: Record<string, TestDefinition> = Object.fromEntries(
   Object.entries(BASE_DEFINITIONS).map(([id, definition]) => [
     id,
-    { ...withReviewedSummaries(balanceRolePositions(definition)), ...EDITORIAL_META[id] },
+    { ...withReviewedSummaries(balanceRolePositions(applyQuestionBudget(definition))), ...EDITORIAL_META[id] },
   ]),
 )
 
